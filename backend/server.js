@@ -2,10 +2,46 @@ const http = require('http');
 const path = require('path');
 const fs = require('fs');
 
+const noteRoutes = require('./routes/note.routes');
+const fileStorage = require('./storage/file.storage');
+
 const PORT = process.env.PORT || 4000;
+
+// Initialize storage
+fileStorage.initialize();
 
 // Serve static frontend files when not an API route
 const frontendDir = path.join(__dirname, '..', 'frontend');
+
+/**
+ * Simple router: matches URL path segments to route handlers
+ */
+function routeRequest(method, pathname, params) {
+  // GET /api/notes
+  if (method === 'GET' && pathname === '/api/notes') {
+    return noteRoutes.getNotes;
+  }
+  // GET /api/notes/:id
+  if (method === 'GET' && /^\/api\/notes\/[^/]+$/.test(pathname)) {
+    const id = pathname.split('/').pop();
+    return (req, res) => noteRoutes.getNote(req, res, { id });
+  }
+  // POST /api/notes
+  if (method === 'POST' && pathname === '/api/notes') {
+    return noteRoutes.createNote;
+  }
+  // PUT /api/notes/:id
+  if (method === 'PUT' && /^\/api\/notes\/[^/]+$/.test(pathname)) {
+    const id = pathname.split('/').pop();
+    return (req, res) => noteRoutes.updateNote(req, res, { id });
+  }
+  // DELETE /api/notes/:id
+  if (method === 'DELETE' && /^\/api\/notes\/[^/]+$/.test(pathname)) {
+    const id = pathname.split('/').pop();
+    return (req, res) => noteRoutes.deleteNote(req, res, { id });
+  }
+  return null;
+}
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
@@ -21,11 +57,15 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // API routes prefix
+  // API routes
   if (url.pathname.startsWith('/api')) {
-    // Routes will be registered here
-    res.writeHead(404, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error: 'Not found' }));
+    const handler = routeRequest(req.method, url.pathname);
+    if (handler) {
+      handler(req, res);
+    } else {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Not found' }));
+    }
     return;
   }
 
