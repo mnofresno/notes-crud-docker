@@ -1,4 +1,4 @@
-const storage = require('../storage/file.storage');
+const storage = require('../storage/sqlite.storage');
 const { generateId, validateNote, validateNoteUpdate } = require('../storage/notes.model');
 
 class NoteService {
@@ -13,8 +13,7 @@ class NoteService {
    * Get a single note by ID
    */
   findById(id) {
-    const notes = storage.readAll();
-    return notes.find((n) => n.id === id) || null;
+    return storage.readById(id);
   }
 
   /**
@@ -38,9 +37,7 @@ class NoteService {
       updatedAt: now,
     };
 
-    const notes = storage.readAll();
-    notes.push(note);
-    storage.writeAll(notes);
+    storage.insertNote(note);
 
     return note;
   }
@@ -57,41 +54,37 @@ class NoteService {
       throw err;
     }
 
-    const notes = storage.readAll();
-    const index = notes.findIndex((n) => n.id === id);
-    if (index === -1) {
+    const note = storage.readById(id);
+    if (!note) {
       const err = new Error('Note not found');
       err.statusCode = 404;
       throw err;
     }
 
-    const note = notes[index];
-    if (updates.title !== undefined) note.title = updates.title.trim();
-    if (updates.content !== undefined) note.content = updates.content;
-    note.updatedAt = new Date().toISOString();
+    const dbUpdates = {};
+    if (updates.title !== undefined) dbUpdates.title = updates.title.trim();
+    if (updates.content !== undefined) dbUpdates.content = updates.content;
+    dbUpdates.updatedAt = new Date().toISOString();
 
-    notes[index] = note;
-    storage.writeAll(notes);
+    storage.updateNote(id, dbUpdates);
 
-    return note;
+    return { ...note, ...dbUpdates };
   }
 
   /**
    * Delete a note by ID
    */
   delete(id) {
-    const notes = storage.readAll();
-    const index = notes.findIndex((n) => n.id === id);
-    if (index === -1) {
+    const note = storage.readById(id);
+    if (!note) {
       const err = new Error('Note not found');
       err.statusCode = 404;
       throw err;
     }
 
-    const [removed] = notes.splice(index, 1);
-    storage.writeAll(notes);
+    storage.deleteById(id);
 
-    return removed;
+    return note;
   }
 }
 

@@ -3,12 +3,12 @@ const path = require('path');
 const fs = require('fs');
 
 const noteRoutes = require('./routes/note.routes');
-const fileStorage = require('./storage/file.storage');
+const sqliteStorage = require('./storage/sqlite.storage');
 
 const PORT = process.env.PORT || 4000;
 
 // Initialize storage
-fileStorage.initialize();
+sqliteStorage.initialize();
 
 // Serve static frontend files when not an API route
 const frontendDir = path.join(__dirname, '..', 'frontend');
