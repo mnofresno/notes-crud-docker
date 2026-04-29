@@ -1,6 +1,13 @@
 FROM node:18-alpine
 
+# Install build dependencies for better-sqlite3 native module
+RUN apk add --no-cache python3 make g++
+
 WORKDIR /app
+
+# Copy and install backend dependencies
+COPY backend/package.json backend/package-lock.json* ./
+RUN npm install --production || npm install --production --build-from-source
 
 # Copy backend files
 COPY backend/ ./
