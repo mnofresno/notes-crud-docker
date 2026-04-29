@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>Notes</h1>
+      <button id="new-note-btn" class="btn btn-primary">+ New Note</button>
+    </header>
+
+    <main>
+      <!-- Notes list view -->
+      <section id="notes-list-view">
+        <div id="notes-list"></div>
+        <p id="empty-message" class="empty-message">No notes yet. Create one to get started.</p>
+      </section>
+
+      <!-- Note form (create/edit) -->
+      <section id="note-form-view" class="hidden">
+        <form id="note-form">
+          <input
+            type="text"
+            id="note-title"
+            placeholder="Title"
+            autocomplete="off"
+            required
+          >
+          <textarea
+            id="note-content"
+            placeholder="Write your note here..."
+            required
+          ></textarea>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" id="cancel-btn" class="btn btn-secondary">Cancel</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
